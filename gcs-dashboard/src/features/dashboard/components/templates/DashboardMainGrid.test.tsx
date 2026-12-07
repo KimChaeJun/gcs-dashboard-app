@@ -21,6 +21,7 @@ describe("DashboardMainGrid error isolation", () => {
 
     render(
       <DashboardMainGrid
+        deviceDetails={{ open: true, select: vi.fn(), close: vi.fn() }}
         dashboardDensityMode="expanded"
         dashboardPriorityMode="default"
         aiResultsWidget={DASHBOARD_WIDGET_REGISTRY["ai-results"]}

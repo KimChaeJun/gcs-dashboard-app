@@ -25,17 +25,22 @@
 .audio-waveform__caption {
   align-items: center;
   display: flex;
+  gap: 8px;
   justify-content: space-between;
   min-height: 18px;
 }
 
 .audio-waveform__caption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 800;
 }
 
 .audio-waveform__caption strong {
+  flex-shrink: 0;
   color: var(--cyan);
   font-size: 0.78rem;
   font-weight: 900;
@@ -83,7 +88,7 @@
 .audio-waveform dl {
   display: grid;
   gap: 8px;
-  grid-template-columns: 1.2fr 0.5fr 0.55fr 0.55fr 0.45fr 0.78fr 0.55fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
 }
 

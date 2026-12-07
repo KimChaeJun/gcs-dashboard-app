@@ -18,22 +18,14 @@ export function createWhepTrackHandler(
   return (event) => {
     if (!refs.videoRef.current) return;
 
-    const stream = event.streams[0] ?? ensureRemoteStream(refs.remoteStreamRef, event.track);
+    const incoming = event.streams[0];
+    const stream = refs.remoteStreamRef.current ?? incoming ?? new MediaStream();
+    refs.remoteStreamRef.current = stream;
+    if (incoming !== stream) stream.addTrack(event.track);
     replaceAudioMonitors(stream, session, dispatch);
-    refs.videoRef.current.srcObject = stream;
+    if (refs.videoRef.current.srcObject !== stream) refs.videoRef.current.srcObject = stream;
     requestVideoPlayback(refs.videoRef.current, dispatch);
   };
-}
-
-function ensureRemoteStream(
-  remoteStreamRef: MutableRefObject<MediaStream | null>,
-  track: MediaStreamTrack,
-): MediaStream {
-  if (!remoteStreamRef.current) {
-    remoteStreamRef.current = new MediaStream();
-  }
-  remoteStreamRef.current.addTrack(track);
-  return remoteStreamRef.current;
 }
 
 function replaceAudioMonitors(

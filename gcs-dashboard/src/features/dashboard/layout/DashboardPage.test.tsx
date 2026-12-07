@@ -62,15 +62,45 @@ describe("DashboardPage", () => {
     expect(screen.getByRole("button", { name: "지도 축소" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "자산트리" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "지도" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "선택 기기 상세" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "스트리밍 1 선택" }));
     expect(screen.getByRole("heading", { name: "선택 스트림" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "서버 상태 상세 / 연결상태 / 헬스체크" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "지오메트리 / 텔레메트리" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "운용 요약" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "운용 요약" }));
     expect(screen.getByRole("heading", { name: "운용 요약" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "음성 파형 분석" })).toBeInTheDocument();
     expect(screen.getByLabelText("최근 상태")).toBeInTheDocument();
-    expect(screen.getByText("선택 스트림 품질")).toBeInTheDocument();
-    expect(screen.getByText("현재 선택")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "음성 파형 분석" }));
+    expect(screen.getByRole("heading", { name: "음성 파형 분석" })).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "음성 파형 분석" })).getByTitle("전방 EO")).toHaveTextContent("전방 EO");
+    expect(screen.getByRole("button", { name: "스트리밍 1 선택" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("region", { name: "다중 스트림" }).querySelector(".stream-card__detail")).toBeNull();
     expect(screen.queryByRole("heading", { name: "AI 결과" })).not.toBeInTheDocument();
+  });
+
+  test("returns keyboard focus when dismissing device details and the waveform", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+    const device = screen.getByRole("button", { name: "스트리밍 1 선택" });
+    const waveform = screen.getByRole("button", { name: "음성 파형 분석" });
+
+    await user.click(waveform);
+    await user.keyboard("{Escape}");
+    expect(waveform).toHaveFocus();
+    expect(waveform).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(waveform);
+    await user.click(device);
+    expect(waveform).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("dialog", { name: "선택 기기 상세" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "선택 기기 상세" })).toBeNull();
+    expect(device).toHaveFocus();
+
+    await user.click(device);
+    await user.click(screen.getByRole("button", { name: "기기 상세 닫기" }));
+    expect(device).toHaveFocus();
   });
 
   test("limits the system administrator to non-media operations views", () => {
@@ -113,6 +143,7 @@ describe("DashboardPage", () => {
     expect(container.querySelector('[data-widget-id="tactical-map"]')).toBeInTheDocument();
     expect(container.querySelector('[data-widget-id="selected-stream"]')).toBeInTheDocument();
     expect(container.querySelector('[data-widget-id="stream-grid"]')).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "운용 요약" }));
     expect(container.querySelector('[data-widget-id="ops-summary"]')).toBeInTheDocument();
     expect(container.querySelector('[data-widget-id="telemetry-panel"]')).toBeInTheDocument();
     expect(container.querySelector('[data-widget-id="ai-results"]')).not.toBeInTheDocument();
@@ -162,6 +193,7 @@ describe("DashboardPage", () => {
 
     expect(screen.getAllByText("AI 감지 overlay").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("스트리밍 3 · AI 감지 overlay")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "운용 요약" }));
     expect(screen.getByLabelText("최근 상태")).toHaveTextContent("AI 감지 overlay 선택됨");
     expect(screen.getByTestId("map-focus-label")).toHaveTextContent("스트리밍 3 기본 좌표 84deg / FOV 82deg");
     const telemetryPanel = screen.getByLabelText("지오메트리 / 텔레메트리");
@@ -233,6 +265,7 @@ describe("DashboardPage", () => {
     const user = userEvent.setup();
     renderDashboard();
 
+    await user.click(screen.getByRole("button", { name: "스트리밍 1 선택" }));
     const aiToggle = screen.getByRole("button", { name: "AI 모드" });
     await user.click(aiToggle);
 
@@ -251,12 +284,13 @@ describe("DashboardPage", () => {
     expect(screen.getByRole("button", { name: "스트리밍 4 선택" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("renders operational status placeholders needed before live backend wiring", () => {
+  test("renders operational status placeholders needed before live backend wiring", async () => {
     renderDashboard();
+    await userEvent.click(screen.getByRole("button", { name: "운용 요약" }));
 
     expect(screen.getByText("GPS")).toBeInTheDocument();
     expect(screen.getByText("Talkback")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "음성 파형 분석" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "음성 파형 분석" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("heading", { name: "AI 결과" })).not.toBeInTheDocument();
   });
 
@@ -288,6 +322,8 @@ describe("DashboardPage", () => {
     await user.click(screen.getByRole("button", { name: "CCTV" }));
 
     expect(screen.getByRole("heading", { name: "통합 CCTV 월" })).toBeInTheDocument();
+    expect(screen.getByText(/4\s*채널 감시 레이아웃/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "4x4" }));
     expect(screen.getByText(/16\s*채널 감시 레이아웃/)).toBeInTheDocument();
     expect(screen.getByText("CCTV 16")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "스트림 선택" })).not.toBeInTheDocument();
@@ -326,6 +362,7 @@ describe("DashboardPage", () => {
     renderDashboard();
 
     await user.click(screen.getByRole("button", { name: "CCTV" }));
+    await user.click(screen.getByRole("button", { name: "3x3" }));
     await user.click(screen.getByRole("button", { name: "CCTV 09 선택" }));
 
     const dialog = screen.getByRole("dialog", { name: "CCTV 09 스트림 연결" });

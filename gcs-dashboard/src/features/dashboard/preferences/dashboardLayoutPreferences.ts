@@ -4,6 +4,10 @@ export type DashboardPriorityMode = "default" | "map" | "stream";
 export const DEFAULT_DASHBOARD_DENSITY_MODE: DashboardDensityMode = "expanded";
 export const DEFAULT_DASHBOARD_PRIORITY_MODE: DashboardPriorityMode = "default";
 
+export function usesMapWorkspace(density: DashboardDensityMode, priority: DashboardPriorityMode): boolean {
+  return density === "expanded" && priority !== "stream";
+}
+
 const DENSITY_MODES = new Set<DashboardDensityMode>(["expanded", "overview"]);
 const PRIORITY_MODES = new Set<DashboardPriorityMode>(["default", "map", "stream"]);
 

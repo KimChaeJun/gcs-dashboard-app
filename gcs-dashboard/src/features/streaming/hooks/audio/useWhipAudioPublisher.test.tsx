@@ -109,6 +109,24 @@ describe("useWhipAudioPublisher", () => {
     expect(result.current.errorMessage).toBe("talkback 대상 stream을 선택해야 합니다.");
   });
 
+  test("stopping before microphone permission resolves discards the capture", async () => {
+    let grant!: (stream: MediaStream) => void;
+    const stopTrack = vi.fn();
+    const mediaDevices = { getUserMedia: () => new Promise<MediaStream>(resolve => { grant = resolve; }) } as MediaDevices;
+    const fetcher = vi.fn();
+    const { result } = renderHook(() => useWhipAudioPublisher({ mediaDevices, fetcher }));
+    let started!: Promise<void>;
+    act(() => { started = result.current.start(["front"]); });
+    act(() => { result.current.stop(); });
+    await act(async () => {
+      grant({ getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream);
+      await started;
+    });
+    expect(stopTrack).toHaveBeenCalledOnce();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
+  });
+
   test("rejects talkback start when browser microphone capture is unavailable", async () => {
     const { result } = renderHook(() =>
       useWhipAudioPublisher({

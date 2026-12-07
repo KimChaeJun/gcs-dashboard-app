@@ -27,6 +27,7 @@ test("mobile operator panels stay inside the viewport across navigation", async 
   const main = page.getByRole("main", { name: "Field Ops Dashboard" });
   await expect(main).toBeVisible();
   await expectInsideViewport(page, main);
+  await page.getByRole("button", { name: "스트리밍 1 선택" }).click();
   await expectInsideViewport(page, page.getByRole("region", { name: "선택 스트림" }));
 
   await page.getByRole("button", { name: "CCTV" }).click();
@@ -69,6 +70,7 @@ test("responsive breakpoint boundary values never create horizontal overflow", a
   await mockAuthenticatedApp(page, OPERATOR);
   await login(page, "operator");
   const widths = [320, 359, 360, 759, 760, 761, 1319, 1320, 1321, 1499, 1500, 1501, 1920];
+  await page.getByRole("button", { name: "스트리밍 1 선택" }).click();
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });

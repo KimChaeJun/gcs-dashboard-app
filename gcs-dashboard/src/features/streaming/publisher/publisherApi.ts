@@ -42,10 +42,11 @@ interface AuthorizedTalkbackPlaybackResponse {
 export async function fetchAuthorizedTalkbackSession(
   streamId: string,
   fetcher: typeof fetch,
+  signal?: AbortSignal,
 ): Promise<AuthorizedPublishSession> {
   const response = await authenticatedFetch(
     streamApiV1Url(`${STREAM_API_ROUTES.streams}/${streamId}/talkback-publish`),
-    { method: "GET", headers: STREAM_JSON_ACCEPT_HEADERS },
+    { method: "GET", headers: STREAM_JSON_ACCEPT_HEADERS, signal },
     fetcher,
   );
   if (!response.ok) {

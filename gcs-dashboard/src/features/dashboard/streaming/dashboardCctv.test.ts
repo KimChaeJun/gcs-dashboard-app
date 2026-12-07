@@ -17,6 +17,7 @@ const liveStream: DashboardStreamSlot = {
 
 describe("dashboardCctv", () => {
   it("maps layout mode to a stable grid size", () => {
+    expect(getCctvGridSize("2x2")).toBe(2);
     expect(getCctvGridSize("3x3")).toBe(3);
     expect(getCctvGridSize("4x4")).toBe(4);
     expect(getCctvGridSize("5x5")).toBe(5);

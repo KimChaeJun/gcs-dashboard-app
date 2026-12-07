@@ -12,7 +12,7 @@ export function SignupFormView({ form }: SignupFormViewProps) {
     <main className="auth-page">
       <form className="auth-login auth-login--wide" onSubmit={form.handleSubmit}>
         <div className="auth-login__header">
-          <p>GCS-SAKER</p>
+          <p>GCS SAKER</p>
           <h1>회원가입</h1>
         </div>
 

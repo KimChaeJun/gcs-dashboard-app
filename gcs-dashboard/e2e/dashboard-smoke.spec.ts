@@ -81,7 +81,7 @@ test("dashboard preview supports stream, map, and operations navigation", async 
 
   await expect(page.getByRole("main", { name: "Field Ops Dashboard" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "지도" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "선택 스트림" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "선택 기기 상세" })).toBeHidden();
   await expectRenderDiagnostics(page, ["DashboardPageController", "SelectedStreamPanel", "StreamGrid"]);
   await attachScreenshot(page, testInfo, "dashboard-preview");
 
@@ -101,6 +101,7 @@ test("dashboard preview supports stream, map, and operations navigation", async 
   await page.getByRole("button", { name: "대시보드" }).click();
   await expect(page.getByRole("heading", { name: "지도" })).toBeVisible();
   await expectRenderDiagnostics(page, ["PublicVectorMap", "TacticalLeafletMap"]);
+  await expect(page.getByRole("dialog", { name: "선택 기기 상세" })).toBeVisible();
 });
 
 test("critical operator workflow stays free of application errors", async ({ page }) => {

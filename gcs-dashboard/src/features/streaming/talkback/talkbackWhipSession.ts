@@ -12,6 +12,7 @@ interface PublishTalkbackTargetOptions {
   fetcher: typeof fetch;
   iceServers: RTCIceServer[];
   peerConnectionFactory?: TalkbackPeerConnectionFactory;
+  signal?: AbortSignal;
   streamId: string;
 }
 
@@ -24,11 +25,15 @@ export async function publishTalkbackTarget({
   fetcher,
   iceServers,
   peerConnectionFactory,
+  signal,
   streamId,
 }: PublishTalkbackTargetOptions): Promise<TalkbackTargetPublishResult> {
   let peerConnection: RTCPeerConnection | null = null;
+  const close = () => peerConnection?.close();
   try {
+    signal?.throwIfAborted();
     peerConnection = peerConnectionFactory?.() ?? new RTCPeerConnection({ iceServers });
+    signal?.addEventListener("abort", close, { once: true });
     for (const track of audioTracks) {
       peerConnection.addTrack(track);
     }
@@ -42,11 +47,13 @@ export async function publishTalkbackTarget({
     if (!sdp) {
       throw new Error("talkback WebRTC offer SDP가 생성되지 않았습니다.");
     }
-    const publishSession = await fetchAuthorizedTalkbackSession(streamId, fetcher);
+    signal?.throwIfAborted();
+    const publishSession = await fetchAuthorizedTalkbackSession(streamId, fetcher, signal);
     const response = await fetcher(publishSession.whipUrl, {
       method: "POST",
       headers: SDP_OFFER_HEADERS,
       body: sdp,
+      signal,
     });
     if (!response.ok) {
       throw new Error(`talkback WHIP failed with ${response.status}`);
@@ -54,7 +61,8 @@ export async function publishTalkbackTarget({
     await peerConnection.setRemoteDescription({ type: "answer", sdp: await response.text() });
     return { streamId, status: "active", errorMessage: null, peerConnection };
   } catch (error) {
-    peerConnection?.close();
+    signal?.removeEventListener("abort", close);
+    if (!signal?.aborted) close();
     return {
       streamId,
       status: "error",

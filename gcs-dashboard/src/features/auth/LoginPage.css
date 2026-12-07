@@ -1,9 +1,8 @@
 .auth-page {
   align-items: center;
   background:
-    linear-gradient(rgba(6, 15, 24, 0.82), rgba(6, 15, 24, 0.88)),
-    #07131e;
-  color: #e8f2ff;
+    var(--console-bg);
+  color: var(--console-text);
   display: flex;
   min-height: 100vh;
   justify-content: center;
@@ -11,8 +10,8 @@
 }
 
 .auth-login {
-  background: rgba(8, 20, 31, 0.94);
-  border: 1px solid rgba(82, 170, 224, 0.58);
+  background: var(--console-panel);
+  border: 1px solid var(--console-line);
   border-radius: 8px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   display: grid;
@@ -33,14 +32,14 @@
 }
 
 .auth-login__header p {
-  color: #6bd37d;
+  color: var(--console-accent);
   font-size: 0.78rem;
   font-weight: 700;
   margin: 0;
 }
 
 .auth-login__header h1 {
-  color: #f5fbff;
+  color: var(--console-text);
   font-size: 1.55rem;
   margin: 0;
 }
@@ -51,15 +50,15 @@
 }
 
 .auth-login label span {
-  color: #b8c8d9;
+  color: var(--console-muted);
   font-size: 0.9rem;
 }
 
 .auth-login input {
-  background: #07131e;
-  border: 1px solid rgba(108, 158, 194, 0.62);
+  background: var(--console-deep);
+  border: 1px solid var(--console-line);
   border-radius: 6px;
-  color: #f5fbff;
+  color: var(--console-text);
   font: inherit;
   min-height: 42px;
   padding: 0 12px;
@@ -67,10 +66,10 @@
 
 .auth-login select {
   appearance: none;
-  background: #07131e;
-  border: 1px solid rgba(108, 158, 194, 0.62);
+  background: var(--console-deep);
+  border: 1px solid var(--console-line);
   border-radius: 6px;
-  color: #f5fbff;
+  color: var(--console-text);
   font: inherit;
   min-height: 42px;
   padding: 0 12px;
@@ -78,15 +77,15 @@
 
 .auth-login input:focus,
 .auth-login select:focus {
-  border-color: #53b3ff;
-  outline: 2px solid rgba(83, 179, 255, 0.22);
+  border-color: var(--console-accent);
+  outline: 2px solid color-mix(in srgb, var(--console-accent) 27%, transparent);
 }
 
 .auth-login button {
-  background: #2c8ad8;
+  background: var(--console-accent);
   border: 0;
   border-radius: 6px;
-  color: #f8fbff;
+  color: var(--console-on-accent);
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -117,12 +116,12 @@
 }
 
 .auth-login__footer {
-  color: #b8c8d9;
+  color: var(--console-muted);
   margin: 0;
   text-align: center;
 }
 
 .auth-login__footer a {
-  color: #7bc5ff;
+  color: var(--console-accent);
   font-weight: 700;
 }

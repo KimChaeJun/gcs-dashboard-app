@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { TalkbackPublisherSnapshot } from "@streaming/talkback/talkbackPublisherContracts";
 import type { DashboardStreamSlot } from "@dashboard/streaming/streamTypes";
 import {
@@ -8,6 +9,7 @@ import {
 } from "@dashboard/streaming/talkbackPresentation";
 
 interface TalkbackControlPanelProps {
+  heading?: string;
   selectedStreamId: string;
   selectedStreamIds: string[];
   streams: DashboardStreamSlot[];
@@ -15,6 +17,7 @@ interface TalkbackControlPanelProps {
 }
 
 export function TalkbackControlPanel({
+  heading,
   selectedStreamIds,
   streams,
   talkback,
@@ -24,10 +27,11 @@ export function TalkbackControlPanel({
 
   return (
     <section className="talkback-panel" aria-label="다중 stream 음성 송신">
+      {heading && <h2>{heading}</h2>}
       <span className={`ops-badge talkback-panel__status talkback-panel__status--${talkback.status}`}>
         {talkbackStatusText(talkback.status)}
       </span>
-      <span className="talkback-panel__targets">
+      <span className="talkback-panel__targets" title={selection.targetsText}>
         {selection.targetsText}
       </span>
       <span
@@ -37,22 +41,8 @@ export function TalkbackControlPanel({
         <i style={{ width: `${Math.round((talkback.micLevel ?? 0) * 100)}%` }} />
         <em>{talkback.hasLocalAudioTrack ? `MIC ${formatTalkbackMicLevel(talkback.micLevel)}` : "MIC 대기"}</em>
       </span>
-      <button
-        className={`ops-command-button ${isActive ? "is-active" : ""}`}
-        disabled={selection.selectedStreamPaths.length === 0 || isActive}
-        onClick={() => void talkback.start(selection.selectedStreamPaths)}
-        type="button"
-      >
-        마이크 송신
-      </button>
-      <button
-        className="ops-command-button"
-        disabled={!isActive && talkback.status !== "error"}
-        onClick={talkback.stop}
-        type="button"
-      >
-        송신 중지
-      </button>
+      <TalkbackToggle active={isActive} disabled={!isActive && selection.selectedStreamPaths.length === 0}
+        onToggle={() => isActive ? talkback.stop() : void talkback.start(selection.selectedStreamPaths)} />
       {talkback.targets.length > 0 ? (
         <span className="talkback-panel__result">
           {talkback.targets.filter((target) => target.status === "active").length}/{talkback.targets.length}
@@ -61,4 +51,24 @@ export function TalkbackControlPanel({
       {talkback.errorMessage ? <span className="talkback-panel__error">{talkback.errorMessage}</span> : null}
     </section>
   );
+}
+
+function TalkbackToggle({ active, disabled, onToggle }: { active: boolean; disabled: boolean; onToggle: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "KeyM" || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.repeat || event.isComposing || event.defaultPrevented || button.current?.disabled) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+      if (document.querySelector('[aria-modal="true"], dialog[open]')) return;
+      event.preventDefault();
+      button.current?.click();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+  return <button type="button" ref={button} disabled={disabled} onClick={onToggle} aria-keyshortcuts="Alt+M"
+    className={`ops-command-button talkback-toggle ${active ? "is-active" : ""}`}>
+    {active ? "송신 중지" : "마이크 송신"} <kbd aria-hidden="true">Alt+M</kbd>
+  </button>;
 }

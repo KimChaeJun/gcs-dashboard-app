@@ -10,6 +10,7 @@ import {
 } from "@dashboard/streaming/streamTypes";
 
 interface StreamCardProps {
+  variant?: "preview" | "list";
   stream: DashboardStreamSlot;
   isSelected: boolean;
   hasAudioActivity?: boolean;
@@ -19,13 +20,14 @@ interface StreamCardProps {
 }
 
 const STREAM_CARD_PROP_FIELDS: readonly (keyof Omit<StreamCardProps, "stream">)[] = [
-  "isSelected", "hasAudioActivity", "isTalkbackTarget", "onSelect", "onToggleTalkbackTarget",
+  "variant", "isSelected", "hasAudioActivity", "isTalkbackTarget", "onSelect", "onToggleTalkbackTarget",
 ];
 const STREAM_CARD_STREAM_FIELDS: readonly (keyof DashboardStreamSlot)[] = [
   "id", "title", "status", "mode", "detail", "connectedDeviceId", "streamPath", "aiModeEnabled",
 ];
 
 export const StreamCard = memo(function StreamCard({
+  variant = "preview",
   stream,
   isSelected,
   hasAudioActivity = false,
@@ -49,6 +51,7 @@ export const StreamCard = memo(function StreamCard({
       <button
         aria-label={`${stream.title} 선택`}
         aria-pressed={isSelected}
+        aria-haspopup={variant === "list" ? "dialog" : undefined}
         className="stream-card__select"
         type="button"
       >
@@ -60,7 +63,7 @@ export const StreamCard = memo(function StreamCard({
           {hasAudioActivity ? <span className="stream-card__audio">음성</span> : null}
         </span>
       </button>
-      <div className={`stream-card__visual mode-${stream.mode.toLowerCase()}`}>
+      {variant === "preview" && <div className={`stream-card__visual mode-${stream.mode.toLowerCase()}`}>
         {isReceivableStream(stream) ? (
           <RealtimePlayer controls={false} muted streamId={stream.streamPath} title={`${stream.title} 미리보기`} />
         ) : (
@@ -71,10 +74,10 @@ export const StreamCard = memo(function StreamCard({
             </span>
           </>
         )}
-      </div>
-      {secondaryLabel ? <span className="stream-card__detail">{secondaryLabel}</span> : null}
-      {isSelected ? <span className="stream-card__selected-link">현재 선택</span> : null}
-      {!isSelected && isReceivableStream(stream) ? (
+      </div>}
+      {variant === "preview" && secondaryLabel ? <span className="stream-card__detail">{secondaryLabel}</span> : null}
+      {variant === "preview" && isSelected ? <span className="stream-card__selected-link">현재 선택</span> : null}
+      {variant === "preview" && !isSelected && isReceivableStream(stream) ? (
         <button className="stream-card__promote" type="button">
           선택 스트림으로 보기
         </button>

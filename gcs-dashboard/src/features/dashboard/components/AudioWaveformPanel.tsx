@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { RENDER_DIAGNOSTIC_LABELS, useRenderDiagnostics } from "@/features/renderDiagnostics";
 import type { DashboardStreamSlot } from "@dashboard/streaming/streamTypes";
+import { getSelectedDeviceName } from "@dashboard/streaming/streamTypes";
 import {
   formatPlaybackMode,
   getJitterTone,
@@ -38,7 +39,7 @@ export const AudioWaveformPanel = memo(function AudioWaveformPanel({
     sourceId: selectedStream.id,
   });
   const waveformPoints = buildWaveformPoints(waveformHistory, WAVEFORM_SAMPLE_COUNT);
-  const sourceName = selectedAnalysis?.title ?? selectedStream.title;
+  const sourceName = getSelectedDeviceName(selectedStream);
   const modeText = selectedAnalysis ? formatPlaybackMode(selectedAnalysis.mode, selectedAnalysis.streamStatus) : "대기";
   const latencyText = selectedAnalysis?.firstFrameLatencyMs !== null && selectedAnalysis?.firstFrameLatencyMs !== undefined ? `${selectedAnalysis.firstFrameLatencyMs} ms` : "대기";
   const jitterText = selectedAnalysis?.jitterMs !== null && selectedAnalysis?.jitterMs !== undefined ? `${selectedAnalysis.jitterMs} ms` : "대기";
@@ -65,7 +66,7 @@ export const AudioWaveformPanel = memo(function AudioWaveformPanel({
       </div>
       <div className="audio-waveform__body">
         <div className="audio-waveform__caption">
-          <span>선택 스트림 품질</span>
+          <span title={sourceName}>{sourceName}</span>
           <strong>{modeText}</strong>
         </div>
         <div className="audio-waveform__scope" aria-label={`${sourceName} 수신 음성 파형 기록`}>
@@ -75,10 +76,6 @@ export const AudioWaveformPanel = memo(function AudioWaveformPanel({
           </svg>
         </div>
         <dl>
-          <div>
-            <dt>대상</dt>
-            <dd>{sourceName}</dd>
-          </div>
           <div>
             <dt>레벨</dt>
             <dd>{levelText}</dd>
@@ -95,11 +92,11 @@ export const AudioWaveformPanel = memo(function AudioWaveformPanel({
             <dt>손실</dt>
             <dd>{lostText}</dd>
           </div>
-          <div className={`is-${iceTone}`}>
+          <div className={`audio-waveform__ice-metric is-${iceTone}`}>
             <dt>ICE 경로</dt>
             <dd title={selectedAnalysis?.relayFallbackReason ?? undefined}>{icePathText}</dd>
           </div>
-          <div className={`is-${getLatencyTone(selectedAnalysis?.iceRoundTripTimeMs ?? null)}`}>
+          <div className={`audio-waveform__ice-metric is-${getLatencyTone(selectedAnalysis?.iceRoundTripTimeMs ?? null)}`}>
             <dt>ICE RTT</dt>
             <dd>{iceRttText}</dd>
           </div>

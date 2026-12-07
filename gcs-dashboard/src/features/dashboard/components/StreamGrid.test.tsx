@@ -69,7 +69,7 @@ describe("SelectedStreamPanel", () => {
     render(<SelectedStreamPanel stream={{ ...DEFAULT_DASHBOARD_STREAMS[2], status: "online" }} />);
 
     expect(screen.getByRole("heading", { name: "선택 스트림" })).toBeInTheDocument();
-    expect(screen.getByText("스트리밍 3")).toBeInTheDocument();
+    expect(screen.getByText("스트리밍 3 · AI 감지 overlay")).toBeInTheDocument();
     expect(screen.getByText("AI 감지 overlay")).toBeInTheDocument();
   });
 
