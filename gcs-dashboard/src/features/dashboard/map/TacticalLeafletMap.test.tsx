@@ -100,6 +100,7 @@ describe("TacticalLeafletMap", () => {
       expect(leafletMock().Map).toHaveBeenCalledWith(expect.any(HTMLElement), {
         attributionControl: false,
         zoomControl: false,
+        zoomAnimation: false,
       });
     });
     expect(leafletMock().instances[0].setView).toHaveBeenCalledWith([35.871435, 128.601445], 14, { animate: false });

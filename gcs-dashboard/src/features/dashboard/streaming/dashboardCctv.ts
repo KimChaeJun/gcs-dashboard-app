@@ -7,6 +7,7 @@ import {
 import type { CctvLayoutMode } from "@dashboard/preferences/userPreferences";
 
 export function getCctvGridSize(mode: CctvLayoutMode): number {
+  if (mode === "2x2") return 2;
   if (mode === "3x3") return 3;
   if (mode === "5x5") return 5;
   return 4;

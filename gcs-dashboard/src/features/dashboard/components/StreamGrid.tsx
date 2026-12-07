@@ -10,6 +10,7 @@ interface StreamGridProps {
   selectedStreamId: string;
   audioActiveStreamId?: string | null;
   className?: string;
+  cardVariant?: "preview" | "list";
   talkbackTargetStreamIds?: string[];
   onSelectStream: (streamId: string) => void;
   onToggleTalkbackTarget?: (streamPath: string) => void;
@@ -21,6 +22,7 @@ export const StreamGrid = memo(function StreamGrid({
   selectedStreamId,
   audioActiveStreamId = null,
   className = "",
+  cardVariant = "preview",
   talkbackTargetStreamIds = [],
   onSelectStream,
   onToggleTalkbackTarget,
@@ -44,6 +46,7 @@ export const StreamGrid = memo(function StreamGrid({
               renderCard(stream, isSelected)
             ) : (
               <StreamCard
+                variant={cardVariant}
                 hasAudioActivity={stream.id === audioActiveStreamId}
                 isTalkbackTarget={Boolean(stream.streamPath && talkbackTargetPaths.has(stream.streamPath))}
                 isSelected={isSelected}

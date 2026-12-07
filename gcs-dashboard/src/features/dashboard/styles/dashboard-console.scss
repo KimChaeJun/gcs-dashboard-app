@@ -1,0 +1,167 @@
+@use "console/map-workspace";
+@use "console/toolbar-popups";
+
+.dashboard-playback-screen, .dashboard-playback-host { height: 100%; width: 100%; }
+
+.ops-dashboard {
+  background: var(--bg);
+  font-family: "IBM Plex Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+.ops-dashboard__tabs {
+  align-items: center;
+  background: var(--panel);
+  border-color: var(--line);
+  flex-flow: row wrap;
+  gap: 8px 16px;
+  min-height: 62px;
+  padding: 9px 16px;
+}
+
+.ops-brand {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: 9px;
+  line-height: 1.3;
+}
+.ops-brand strong { color: var(--heading); display: block; font-size: 0.96rem; letter-spacing: 0.06em; }
+.ops-brand__mark {
+  background:
+    conic-gradient(from 34deg, transparent 0 310deg, color-mix(in srgb, var(--accent) 44%, transparent) 350deg, transparent 351deg) center / 24px 24px no-repeat,
+    repeating-radial-gradient(circle, transparent 0 4px, var(--accent) 4px 5px, transparent 5px 8px) center / 24px 24px no-repeat,
+    var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  height: 34px;
+  width: 34px;
+}
+
+.ops-dashboard__tab-list {
+  background: var(--surface-deep);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  gap: 3px;
+  padding: 3px;
+  width: auto;
+}
+.ops-tab {
+  align-items: center;
+  border-radius: 3px;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: 0.82rem;
+  gap: 6px;
+  justify-content: center;
+  min-height: 32px;
+  min-width: auto;
+  padding: 0 10px;
+}
+.ops-tab[data-view="dashboard"]::before {
+  inset: auto;
+  position: static;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 4px);
+  border: 1px solid currentColor;
+  content: "";
+  height: 11px;
+  transform: skewY(-10deg);
+  width: 13px;
+}
+.ops-tab[data-view="cctv"]::before {
+  inset: auto;
+  position: static;
+  background: linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat;
+  border: 1px solid currentColor;
+  content: "";
+  height: 11px;
+  width: 11px;
+}
+.ops-tab.is-active { background: var(--accent); border-color: var(--accent); box-shadow: none; color: var(--console-on-accent); }
+.ops-tab:hover:not(.is-active) { background: var(--panel-strong); color: var(--heading); }
+
+.ops-dashboard__actions { display: flex; flex-flow: row wrap; gap: 6px; justify-content: flex-end; margin-left: auto; width: auto; }
+.ops-dashboard__action-group { background: transparent; border: 0; min-height: 0; padding: 0; width: auto; }
+.ops-fleet-count {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--muted);
+  display: inline-flex;
+  font: 600 0.73rem/1.4 "IBM Plex Mono", "Malgun Gothic", monospace;
+  gap: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.ops-fleet-count::before { background: currentColor; border-radius: 50%; content: ""; height: 6px; width: 6px; }
+.ops-fleet-count.has-online { border-color: #4b7456; color: var(--green); }
+
+.ops-dashboard .dashboard-layout-mode select,
+.ops-user-menu summary, .ops-user-menu button, .ops-command-button, .widget-icon-button {
+  background-color: var(--panel-strong);
+  border-color: var(--line);
+  border-radius: 4px;
+}
+.ops-dashboard .dashboard-layout-mode select { min-width: 0; }
+.ops-command-button.is-primary { border-color: var(--accent); color: var(--accent); }
+.talkback-toggle kbd { font: 0.7rem/1.2 monospace; margin-left: 5px; opacity: 0.8; }
+.ops-command-button.talkback-toggle.is-active { border-color: var(--accent); color: var(--accent); }
+.ops-dashboard :is(button, summary, select, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ops-dashboard button:disabled { cursor: default; opacity: 0.55; }
+
+.ops-dashboard :is(.ops-panel, .stream-card, .cctv-channel-card, .cctv-view__header) {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 6px;
+}
+.ops-dashboard .ops-panel__header, .stream-card__topline { background: var(--panel-strong); border-color: var(--line); }
+.ops-dashboard .ops-panel.is-pinned, .ops-dashboard .stream-card.is-selected, .ops-dashboard .cctv-channel-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.ops-dashboard .stream-card.is-talkback-target { border-color: var(--violet); }
+.ops-dashboard :is(.selected-stream__viewport, .stream-card__visual, .cctv-channel-card__viewport) {
+  background: var(--surface-deep);
+}
+.stream-card__select, .ops-dashboard .stream-card__talkback, .ops-dashboard .cctv-channel-card__footer {
+  background: var(--panel-strong);
+}
+.stream-card__selected-link, .stream-card__promote, .cctv-view__controls button.is-active,
+.map-layer-selector button[aria-pressed="true"], .ops-dashboard .stream-card__talkback[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--panel) 82%, var(--accent));
+  border-color: var(--accent);
+  color: var(--text);
+}
+.map-toolbar button, .map-layer-selector, .map-focus__label { background: var(--surface-deep); border-color: var(--line); }
+.map-toolbar button.is-active { border-color: var(--accent); box-shadow: none; }
+.ops-dashboard .cctv-view { background: var(--bg); }
+.ops-dashboard[data-layout-density][data-layout-priority] .cctv-view .stream-grid--cctv.is-2x2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stream-grid--cctv.is-2x2 .cctv-channel-card__viewport { min-height: clamp(130px, 22vh, 280px); }
+.ops-dashboard .cctv-view__header { flex-wrap: wrap; padding: 10px 14px; }
+.cctv-view__controls button { background: var(--panel-strong); border-color: var(--line); color: var(--text); }
+.cctv-view__summary span { border-color: var(--line); }
+.ops-dashboard .ops-summary__focus, .ops-dashboard .telemetry-compass, .ops-dashboard .telemetry-compass__dial {
+  background-color: var(--surface-deep);
+  border-color: var(--line);
+}
+.ops-dashboard :is(.telemetry-panel__identity, .telemetry-panel__metrics div, .ops-summary__tiles div, .ops-summary__telemetry div) {
+  background: var(--surface-deep);
+}
+
+@media (max-width: 1100px) {
+  .ops-dashboard__tabs { justify-content: flex-start; position: relative; }
+  .ops-dashboard__actions { justify-content: flex-start; margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .ops-dashboard__tabs { padding: 8px; }
+  .ops-dashboard__tab-list { max-width: 100%; }
+  .ops-dashboard__actions .dashboard-layout-mode { display: flex; width: auto; }
+  .ops-dashboard__actions :is(.asset-menu-button, .ops-user-menu) { width: auto; }
+  .ops-dashboard__actions .talkback-panel { flex-wrap: wrap; }
+}

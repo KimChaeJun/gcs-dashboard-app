@@ -134,7 +134,7 @@ describe("userPreferences", () => {
     });
 
     expect(sanitized.activeView).toBe("events");
-    expect(sanitized.cctvLayoutMode).toBe("4x4");
+    expect(sanitized.cctvLayoutMode).toBe("2x2");
     expect(sanitized.motionMode).toBe("reduced");
     expect(JSON.stringify(sanitized)).not.toContain("must-not-persist");
     expect(sanitized.streamPreferences.deviceAliases).toEqual({

@@ -1,5 +1,5 @@
 import { memo, useCallback } from "react";
-import { RealtimePlayer } from "@streaming/components/RealtimePlayer";
+import { DashboardPlaybackScreen } from "./DashboardPlayback";
 import { isReceivableStream } from "@dashboard/streaming/dashboardCctv";
 import {
   getDashboardStreamDisplayName,
@@ -33,7 +33,7 @@ export const CctvChannelCard = memo(function CctvChannelCard({
   return (
     <article className={`cctv-channel-card ${isSelected ? "is-selected" : ""} ${hasAudioActivity ? "has-audio" : ""}`}>
       <div className="cctv-channel-card__viewport">
-        {receivable ? <RealtimePlayer controls={false} muted streamId={stream.streamPath}
+        {receivable ? <DashboardPlaybackScreen slotId={stream.id} muted streamId={stream.streamPath}
           title={`${stream.title} CCTV`} /> : null}
         <button aria-label={`${stream.title} 선택`} aria-pressed={isSelected}
           className="cctv-channel-card__select" onClick={selectStream} type="button" />

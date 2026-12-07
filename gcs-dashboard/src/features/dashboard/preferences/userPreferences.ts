@@ -11,7 +11,7 @@ import {
 import { EMPTY_STREAM_PREFERENCES, normalizeStreamPreferencesSnapshot, type StreamPreferencesSnapshot } from "@dashboard/preferences/streamPreferences";
 
 export type DashboardView = "dashboard" | "cctv" | "events" | "status" | "settings";
-export type CctvLayoutMode = "3x3" | "4x4" | "5x5" | "auto";
+export type CctvLayoutMode = "2x2" | "3x3" | "4x4" | "5x5" | "auto";
 export type { DashboardDensityMode, DashboardPriorityMode } from "@dashboard/preferences/dashboardLayoutPreferences";
 export interface DashboardUserPreferences {
   readonly activeView: DashboardView;
@@ -27,9 +27,9 @@ export interface DashboardUserPreferences {
 
 export const DASHBOARD_USER_PREFERENCES_VERSION = 2;
 export const DEFAULT_DASHBOARD_VIEW: DashboardView = "dashboard";
-export const DEFAULT_CCTV_LAYOUT_MODE: CctvLayoutMode = "4x4";
+export const DEFAULT_CCTV_LAYOUT_MODE: CctvLayoutMode = "2x2";
 export const DEFAULT_CCTV_QUALITY_MODE: CctvQualityMode = "preview";
-export const CCTV_LAYOUT_MODE_OPTIONS: readonly CctvLayoutMode[] = ["3x3", "4x4", "5x5", "auto"] as const;
+export const CCTV_LAYOUT_MODE_OPTIONS: readonly CctvLayoutMode[] = ["2x2", "3x3", "4x4", "5x5", "auto"] as const;
 export const CCTV_QUALITY_MODE_OPTIONS: readonly CctvQualityMode[] = ["preview", "high"] as const;
 const DASHBOARD_VIEWS = new Set<DashboardView>(["dashboard", "cctv", "events", "status", "settings"]);
 const CCTV_LAYOUT_MODES = new Set<CctvLayoutMode>(CCTV_LAYOUT_MODE_OPTIONS);

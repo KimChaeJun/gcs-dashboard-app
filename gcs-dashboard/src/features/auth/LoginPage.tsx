@@ -76,7 +76,7 @@ function LoginFormView(props: LoginFormViewProps) {
     <main className="auth-page">
       <form className="auth-login" noValidate onSubmit={props.submitLogin}>
         <div className="auth-login__header">
-          <p>GCS-SAKER</p>
+          <p>GCS SAKER</p>
           <h1>대시보드 로그인</h1>
         </div>
 

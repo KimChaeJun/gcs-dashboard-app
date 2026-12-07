@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import type { RealtimePlayerSnapshot } from "@streaming/types";
 import type { CctvStatusSummary } from "@dashboard/streaming/dashboardCctv";
 import type { AudioAnalysisSnapshot, TelemetryRow } from "@dashboard/layout/dashboardPresentation";
@@ -54,6 +54,8 @@ export interface DashboardViewRouterProps {
 }
 
 export function DashboardViewRouter(props: DashboardViewRouterProps) {
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  if (inspectedId !== null && inspectedId !== props.selectedStreamId) setInspectedId(null);
   if (props.activeView === "events") {
     return (
       <DashboardErrorBoundary boundaryId="view:event-log" resetKeys={[props.activeView]} scope="route" title="이벤트로그">
@@ -100,6 +102,8 @@ export function DashboardViewRouter(props: DashboardViewRouterProps) {
   return (
     <DashboardMainGrid
       {...props}
+      deviceDetails={{ open: inspectedId === props.selectedStreamId, close: () => setInspectedId(null),
+        select: id => { props.onSelectStream(id); setInspectedId(id); } }}
       onSelectMapStream={props.onSelectMapStream}
       onSelectStream={props.onSelectStream}
       tacticalMap={TacticalLeafletMap}

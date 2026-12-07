@@ -1,3 +1,15 @@
+:root {
+  --console-bg: #050b10;
+  --console-deep: #030a0f;
+  --console-panel: #0b1720;
+  --console-raised: #10212a;
+  --console-line: #28506a;
+  --console-text: #dce8f2;
+  --console-muted: #8da1af;
+  --console-accent: #3db8ff;
+  --console-on-accent: #051420;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -14,17 +26,17 @@ code {
 
 .app-route-fallback {
   align-items: center;
-  background: #050b10;
-  color: #dce8f2;
+  background: var(--console-bg);
+  color: var(--console-text);
   display: flex;
   justify-content: center;
   min-height: 100vh;
 }
 
 .app-route-fallback span {
-  background: rgba(61, 184, 255, 0.72);
+  background: var(--console-accent);
   border-radius: 50%;
-  box-shadow: 0 0 18px rgba(61, 184, 255, 0.58);
+  box-shadow: 0 0 18px #3db8ff55;
   height: 10px;
   width: 10px;
 }

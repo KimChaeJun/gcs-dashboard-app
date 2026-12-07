@@ -1,0 +1,38 @@
+.ops-fleet-status { align-items: center; display: inline-flex; }
+.ops-fleet-status:has(.toolbar-popup) {
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding-inline-start: 3px;
+}
+.ops-fleet-status:has(.toolbar-popup) .ops-fleet-count { border: 0; }
+.ops-fleet-status .summary-menu-button {
+  background: transparent;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0 3px 3px 0;
+  color: var(--accent);
+  font-size: 1rem;
+  min-height: 30px;
+  padding: 0 8px;
+}
+.toolbar-popup .ops-command-button[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--accent);
+}
+.toolbar-popup__content {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shadow-panel);
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: fixed;
+  text-align: start;
+  width: min(390px, calc(100vw - 16px));
+  z-index: 19;
+}
+.toolbar-popup__content .ops-panel { border: 0; min-width: 0 !important; }
+.toolbar-popup__content .ops-summary__body { height: auto; }
+.toolbar-popup__content .asset-drawer { padding-bottom: 12px; }

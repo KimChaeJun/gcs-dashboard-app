@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { RENDER_DIAGNOSTIC_LABELS, useRenderDiagnostics } from "@/features/renderDiagnostics";
-import { RealtimePlayer } from "@streaming/components/RealtimePlayer";
+import { DashboardPlaybackScreen } from "./DashboardPlayback";
 import { StreamTelemetryOverlay } from "@streaming/components/StreamTelemetryOverlay";
 import type { RealtimePlayerSnapshot } from "@streaming/types";
 import type { DashboardStreamSlot } from "@dashboard/streaming/streamTypes";
@@ -10,10 +10,12 @@ import {
   getDashboardStreamStatusClass,
   getDashboardStreamStatusText,
   getStreamSecondaryLabel,
+  getSelectedDeviceName,
   SELECTED_STREAM_WIDGET,
 } from "@dashboard/streaming/streamTypes";
 
 interface SelectedStreamPanelProps {
+  silent?: boolean;
   stream: DashboardStreamSlot;
   controls?: ReactNode;
   hasAudioActivity?: boolean;
@@ -23,6 +25,7 @@ interface SelectedStreamPanelProps {
 }
 
 export function SelectedStreamPanel({
+  silent = false,
   stream,
   controls,
   hasAudioActivity = false,
@@ -33,8 +36,9 @@ export function SelectedStreamPanel({
   useRenderDiagnostics(RENDER_DIAGNOSTIC_LABELS.selectedStreamPanel);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const cameraControl = useStreamCameraControl(stream.streamPath);
+  const reportPlayback = useCallback((snapshot: RealtimePlayerSnapshot) =>
+    onPlaybackStatusChange?.(stream.id, snapshot), [onPlaybackStatusChange, stream.id]);
   useEffect(() => setAudioEnabled(false), [stream.id]);
-  const secondaryLabel = getStreamSecondaryLabel(stream);
   return (
     <section
       aria-labelledby="selected-stream-title"
@@ -42,31 +46,26 @@ export function SelectedStreamPanel({
       data-widget-id={SELECTED_STREAM_WIDGET.id}
       style={{ minHeight: SELECTED_STREAM_WIDGET.minHeight }}
     >
-      <SelectedStreamHeader audioEnabled={audioEnabled} controls={controls} onAudioToggle={() => setAudioEnabled((current) => !current)}
+      <SelectedStreamHeader audioEnabled={audioEnabled} hasAudioActivity={hasAudioActivity} controls={controls} onAudioToggle={() => setAudioEnabled((current) => !current)}
         onToggleAiMode={onToggleAiMode} stream={stream} />
       <div className={`selected-stream__viewport mode-${stream.mode.toLowerCase()}`}>
         {isReceivableStream(stream) ? (
-          <RealtimePlayer
-            controls={false}
-            muted={!audioEnabled}
-            onStatusChange={(snapshot) => onPlaybackStatusChange?.(stream.id, snapshot)}
+          <DashboardPlaybackScreen
+            slotId={stream.id}
+            muted={silent || !audioEnabled}
+            onStatusChange={reportPlayback}
             streamId={stream.streamPath}
             title={stream.title}
           />
         ) : (
           <div className="selected-stream__empty">
-            <span className="selected-stream__empty-kicker">NO ACTIVE STREAM</span>
-            <strong>수신 가능한 스트림이 없습니다</strong>
-            <p>서버가 탐지한 온라인 스트림을 선택하면 이 영역에서 수신 상태를 확인합니다.</p>
+            <strong>영상 없음</strong>
           </div>
         )}
         {isReceivableStream(stream) ? <StreamTelemetryOverlay geometry={stream.geometry} /> : null}
         {isReceivableStream(stream) ? <CameraDirectionOverlay cameraControl={cameraControl} /> : null}
         <div className="selected-stream__meta">
-          <strong>{stream.title}</strong>
-          {secondaryLabel ? <span>{secondaryLabel}</span> : null}
-          {hasAudioActivity ? <span>음성 수신 중</span> : null}
-          {stream.aiModeEnabled ? <span>AI 필터 준비됨</span> : null}
+          <strong title={getSelectedDeviceName(stream)}>{getSelectedDeviceName(stream)}</strong>
         </div>
         {cameraControl.message ? <span className="selected-stream__camera-message" role="status">{cameraControl.message}</span> : null}
       </div>
@@ -76,11 +75,12 @@ export function SelectedStreamPanel({
 
 function SelectedStreamHeader({
   audioEnabled,
+  hasAudioActivity,
   controls,
   onAudioToggle,
   onToggleAiMode,
   stream,
-}: Pick<SelectedStreamPanelProps, "controls" | "onToggleAiMode" | "stream"> & {
+}: Pick<SelectedStreamPanelProps, "controls" | "hasAudioActivity" | "onToggleAiMode" | "stream"> & {
   audioEnabled: boolean;
   onAudioToggle: () => void;
 }) {
@@ -92,6 +92,8 @@ function SelectedStreamHeader({
         <span>{stream.title}{secondaryLabel ? ` · ${secondaryLabel}` : ""}</span>
       </span>
       <span className="ops-panel__header-actions">
+        {hasAudioActivity && <span className="ops-badge is-online">음성 수신 중</span>}
+        {stream.aiModeEnabled && <span className="ops-badge">AI 필터 준비됨</span>}
         <span className={`ops-badge ${getDashboardStreamStatusClass(stream.status)}`}>
           {getDashboardStreamStatusText(stream.status)}
         </span>

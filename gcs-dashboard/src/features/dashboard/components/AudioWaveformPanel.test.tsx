@@ -47,12 +47,15 @@ describe("AudioWaveformPanel", () => {
 
     expect(screen.getByText("수신 중")).toBeInTheDocument();
     expect(screen.getByText("65%")).toBeInTheDocument();
+    expect(screen.getByTitle("front")).toHaveTextContent("front");
+    expect(screen.queryByText("대상")).not.toBeInTheDocument();
     expect(container.querySelector(".audio-waveform__line")?.getAttribute("points")?.split(" ")).toHaveLength(2);
 
-    const otherStream = { ...selectedStream, id: "stream-2", title: "Rear EO" };
+    const otherStream = { ...selectedStream, id: "stream-2", detail: "Rear camera", title: "Rear EO" };
     rerender(<AudioWaveformPanel analysis={analysis} selectedStream={otherStream} />);
 
     expect(screen.getByText("신호 대기")).toBeInTheDocument();
+    expect(screen.getByTitle("Rear camera")).toHaveTextContent("Rear camera");
     expect(screen.getAllByText("대기").length).toBeGreaterThan(0);
     expect(container.querySelector(".audio-waveform__line")).toBeNull();
   });

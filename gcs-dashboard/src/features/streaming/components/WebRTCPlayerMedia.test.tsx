@@ -6,6 +6,19 @@ import {
   peerConnections,
 } from "./WebRTCPlayer.testHarness";
 describe("WebRTCPlayer media telemetry", () => {
+  test("keeps the streamless video track attached when audio arrives in a separate stream", async () => {
+    render(<WebRTCPlayer whepUrl="https://media.example.test/raw/sample/front/whep" />);
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const peer = peerConnections[0];
+    act(() => peer.emitRemoteTrack([]));
+    const video = screen.getByTestId<HTMLVideoElement>("webrtc-video");
+    const playback = video.srcObject as MediaStream;
+    const audio = new MediaStream();
+    act(() => peer.emitRemoteTrack([audio]));
+    expect(video.srcObject).toBe(playback);
+    expect(playback.addTrack).toHaveBeenCalledTimes(2);
+  });
+
   test("attaches remote WHEP tracks even when the track event has no stream", async () => {
     render(<WebRTCPlayer whepUrl="https://media.example.test/raw/sample/front/whep" />);
 

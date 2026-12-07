@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { WEBRTC_ICE_SERVERS } from "@/config";
 import { loadWebRtcIceServers } from "@streaming/protocol/iceServers";
@@ -29,7 +29,7 @@ export function useWhipAudioPublisher(options: UseWhipAudioPublisherOptions = {}
 
 function useTalkbackRuntime() {
   const localStreamRef = useRef<MediaStream | null>(null);
-  const peerConnectionsRef = useRef<RTCPeerConnection[]>([]);
+  const attemptRef = useRef<AbortController | null>(null);
   const stopMicLevelMonitorRef = useRef<(() => void) | null>(null);
   const [status, setStatus] = useState<TalkbackPublisherStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -37,16 +37,17 @@ function useTalkbackRuntime() {
   const [micLevel, setMicLevel] = useState<number | null>(null);
   const [targets, setTargets] = useState<TalkbackTargetState[]>([]);
   const releaseResources = useCallback(() => {
-    peerConnectionsRef.current.forEach((connection) => connection.close());
-    peerConnectionsRef.current = [];
+    attemptRef.current?.abort();
+    attemptRef.current = null;
     stopMicLevelMonitorRef.current?.(); stopMicLevelMonitorRef.current = null;
     localStreamRef.current?.getTracks().forEach((track) => track.stop()); localStreamRef.current = null;
     setHasLocalAudioTrack(false); setMicLevel(null);
   }, []);
+  useEffect(() => releaseResources, [releaseResources]);
   const stop = useCallback(() => {
     releaseResources(); setStatus("idle"); setErrorMessage(null); setTargets([]);
   }, [releaseResources]);
-  return { errorMessage, hasLocalAudioTrack, localStreamRef, micLevel, peerConnectionsRef, releaseResources,
+  return { errorMessage, hasLocalAudioTrack, localStreamRef, micLevel, attemptRef, releaseResources,
     setErrorMessage, setHasLocalAudioTrack, setMicLevel, setStatus, setTargets, status,
     stop, stopMicLevelMonitorRef, targets };
 }
@@ -61,9 +62,15 @@ async function startTalkback(
   const targets = Array.from(new Set(streamIds.filter(Boolean)));
   if (!validateTalkbackStart(runtime, targets, options.mediaDevices)) return;
   runtime.stop(); runtime.setStatus("requesting-mic");
+  const attempt = new AbortController();
+  runtime.attemptRef.current = attempt;
   runtime.setTargets(targets.map((streamId) => ({ streamId, status: "pending", errorMessage: null })));
   try {
     const stream = await options.mediaDevices!.getUserMedia({ audio: TALKBACK_AUDIO_CONSTRAINTS, video: false });
+    if (attempt.signal.aborted) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
     runtime.localStreamRef.current = stream;
     const audioTracks = stream.getAudioTracks();
     if (audioTracks.length === 0) throw new Error("마이크 audio track을 얻지 못했습니다.");
@@ -76,16 +83,17 @@ async function startTalkback(
     runtime.setStatus("publishing");
     const iceServers = options.peerConnectionFactory ? WEBRTC_ICE_SERVERS : await loadWebRtcIceServers(options.fetcher);
     const results = await Promise.all(targets.map((streamId) => publishTalkbackTarget({
-      audioTracks, fetcher: options.fetcher, iceServers,
+      audioTracks, fetcher: options.fetcher, iceServers, signal: attempt.signal,
       peerConnectionFactory: options.peerConnectionFactory, streamId,
     })));
-    runtime.peerConnectionsRef.current = results.flatMap((result) => result.peerConnection ? [result.peerConnection] : []);
+    if (attempt.signal.aborted) return;
     runtime.setTargets(results.map(({ peerConnection: _connection, ...target }) => target));
     const failures = results.filter((result) => result.status === "error");
     if (failures.length === results.length) throw new Error("선택한 모든 stream에 talkback 송신을 시작하지 못했습니다.");
     runtime.setErrorMessage(failures.length ? `${failures.length}개 대상 송신 실패` : null);
     runtime.setStatus("active");
   } catch (error) {
+    if (attempt.signal.aborted) return;
     runtime.releaseResources(); runtime.setStatus("error");
     runtime.setErrorMessage(error instanceof Error ? error.message : "talkback 송신에 실패했습니다.");
   }

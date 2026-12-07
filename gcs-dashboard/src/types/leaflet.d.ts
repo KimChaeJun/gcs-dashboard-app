@@ -28,6 +28,7 @@ declare module "leaflet" {
     options?: {
       attributionControl?: boolean;
       zoomControl?: boolean;
+      zoomAnimation?: boolean;
     },
   ): LeafletMap;
 

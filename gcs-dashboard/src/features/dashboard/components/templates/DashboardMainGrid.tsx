@@ -1,4 +1,8 @@
 import type { ReactNode } from "react";
+import { WorkspaceDeviceList } from "@dashboard/components/WorkspaceDeviceList";
+import { WorkspaceScrollArea } from "@dashboard/components/WorkspaceScrollArea";
+import { WorkspaceDevicePopup } from "@dashboard/components/WorkspaceDevicePopup";
+import { WorkspaceWaveformPopup } from "@dashboard/components/WorkspaceWaveformPopup";
 import { RENDER_DIAGNOSTIC_LABELS } from "@/features/renderDiagnostics";
 import { RenderProfilerBoundary } from "@/features/RenderProfilerBoundary";
 import { DashboardErrorBoundary } from "@/features/ui/ErrorBoundary";
@@ -6,6 +10,7 @@ import { AiResultsPanel } from "@dashboard/components/AiResultsPanel";
 import { OpsSummaryPanel } from "@dashboard/components/OpsSummaryPanel";
 import { SelectedStreamPanel } from "@dashboard/components/SelectedStreamPanel";
 import { StreamGrid } from "@dashboard/components/StreamGrid";
+import { TalkbackControlPanel } from "@dashboard/components/TalkbackControlPanel";
 import { TelemetryPanel } from "@dashboard/components/TelemetryPanel";
 import { DashboardAudioWaveformWidget } from "@dashboard/components/organisms/DashboardAudioWaveformWidget";
 import { DashboardTacticalMapWidget } from "@dashboard/components/organisms/DashboardTacticalMapWidget";
@@ -17,8 +22,10 @@ import type { DashboardStreamSlot } from "@dashboard/streaming/streamTypes";
 import type { RealtimePlayerSnapshot } from "@streaming/types";
 import type { TalkbackPublisherSnapshot } from "@streaming/talkback/talkbackPublisherContracts";
 import type { DashboardDensityMode, DashboardPriorityMode } from "@dashboard/preferences/userPreferences";
+import { usesMapWorkspace } from "@dashboard/preferences/dashboardLayoutPreferences";
 
 interface DashboardMainGridProps {
+  deviceDetails: { open: boolean; select: (id: string) => void; close: () => void };
   aiResultsWidget: DashboardWidgetDefinition; audioActiveStreamId: string | null;
   dashboardDensityMode: DashboardDensityMode;
   dashboardPriorityMode: DashboardPriorityMode;
@@ -35,6 +42,7 @@ interface DashboardMainGridProps {
 }
 
 export function DashboardMainGrid(props: DashboardMainGridProps) {
+  if (usesMapWorkspace(props.dashboardDensityMode, props.dashboardPriorityMode)) return <MapWorkspace {...props} />;
   return <section className="ops-dashboard__grid">
     <MapPanel {...props} /><SelectedPanel {...props} /><StreamGridPanel {...props} />
     <SummaryPanel {...props} /><TelemetryWidget {...props} />
@@ -42,6 +50,34 @@ export function DashboardMainGrid(props: DashboardMainGridProps) {
       selectedStream={props.selectedStream} /> : null}
     <AiPanel {...props} />
   </section>;
+}
+
+function MapWorkspace(props: DashboardMainGridProps) {
+  return (
+    <section className="map-workspace" aria-label="지도 관제">
+      <div className="map-workspace__stage">
+        <div className="map-workspace__map"><MapPanel {...props} /></div>
+        <aside className="map-workspace__devices" aria-label="기기 및 음성 송신">
+          {props.isWidgetVisible("stream-grid") && <WorkspaceDeviceList count={props.streams.length}>
+            <StreamGridPanel {...props} onSelectStream={props.deviceDetails.select} cardVariant="list" />
+          </WorkspaceDeviceList>}
+          <WorkspaceScrollArea className="map-workspace__voice">
+            <TalkbackControlPanel heading="음성 송신" selectedStreamId={props.selectedStreamId} selectedStreamIds={props.talkbackTargetStreamIds}
+              streams={props.streams} talkback={props.talkback} />
+          </WorkspaceScrollArea>
+        </aside>
+        {(props.isWidgetVisible("selected-stream") || props.isWidgetVisible("telemetry-panel")) && <WorkspaceDevicePopup
+          open={props.deviceDetails.open} onClose={props.deviceDetails.close}>
+            <SelectedPanel {...props} silent={!props.deviceDetails.open} /><TelemetryWidget {...props} />
+          </WorkspaceDevicePopup>}
+        <WorkspaceWaveformPopup><DashboardAudioWaveformWidget analysis={props.audioAnalysis}
+          selectedStream={props.selectedStream} /></WorkspaceWaveformPopup>
+      </div>
+      {props.isWidgetVisible("ai-results") && <div className="map-workspace__analytics">
+        <AiPanel {...props} />
+      </div>}
+    </section>
+  );
 }
 
 function MapPanel(props: DashboardMainGridProps) {
@@ -52,25 +88,25 @@ function MapPanel(props: DashboardMainGridProps) {
     widgetControls={props.widgetControls} />;
 }
 
-function SelectedPanel(props: DashboardMainGridProps) {
+function SelectedPanel(props: DashboardMainGridProps & { silent?: boolean }) {
   if (!props.isWidgetVisible("selected-stream")) return null;
   return <DashboardErrorBoundary boundaryId="panel:selected-stream"
     description="선택 스트림 패널만 격리되었습니다. 스트림 목록에서 다른 장비를 선택해 복구를 시도할 수 있습니다."
     resetKeys={[props.selectedStream.id, props.selectedStream.streamPath]} scope="panel" title="선택 스트림">
-    <SelectedStreamPanel controls={props.widgetControls("selected-stream", "선택 스트림")}
+    <SelectedStreamPanel silent={props.silent} controls={props.widgetControls("selected-stream", "선택 스트림")}
       hasAudioActivity={props.selectedStream.id === props.audioActiveStreamId}
       isPinned={props.isWidgetPinned("selected-stream")} onPlaybackStatusChange={props.onPlaybackStatusChange}
       onToggleAiMode={props.onToggleAiMode} stream={props.selectedStream} />
   </DashboardErrorBoundary>;
 }
 
-function StreamGridPanel(props: DashboardMainGridProps) {
+function StreamGridPanel(props: DashboardMainGridProps & { cardVariant?: "preview" | "list" }) {
   if (!props.isWidgetVisible("stream-grid")) return null;
   return <RenderProfilerBoundary id={RENDER_DIAGNOSTIC_LABELS.streamGrid}>
     <DashboardErrorBoundary boundaryId="panel:stream-grid"
       description="다중 스트림 영역만 격리되었습니다. 선택 스트림과 지도 패널은 계속 유지됩니다."
       resetKeys={[props.selectedStreamId, props.streams.length]} scope="panel" title="다중 스트림">
-      <StreamGrid audioActiveStreamId={props.audioActiveStreamId} onSelectStream={props.onSelectStream}
+      <StreamGrid cardVariant={props.cardVariant} audioActiveStreamId={props.audioActiveStreamId} onSelectStream={props.onSelectStream}
         onToggleTalkbackTarget={props.onToggleTalkbackTarget} selectedStreamId={props.selectedStreamId}
         talkbackTargetStreamIds={props.talkbackTargetStreamIds}
         streams={visibleDashboardStreams(props)} />
@@ -84,7 +120,8 @@ function visibleDashboardStreams(props: DashboardMainGridProps): DashboardStream
   return props.streams.filter((stream) => stream.id !== props.selectedStreamId).slice(0, 3);
 }
 
-function SummaryPanel(props: DashboardMainGridProps) {
+export function SummaryPanel(props: Pick<DashboardMainGridProps, "isWidgetVisible" | "audioAnalysis" | "widgetControls" |
+  "selectedStream" | "streams" | "talkbackTargetStreamIds" | "opsSummaryWidget">) {
   if (!props.isWidgetVisible("ops-summary")) return null;
   return <DashboardErrorBoundary boundaryId="panel:ops-summary" scope="panel" title="운용 요약">
     <OpsSummaryPanel audioAnalysis={props.audioAnalysis} controls={props.widgetControls("ops-summary", "운용 요약")}

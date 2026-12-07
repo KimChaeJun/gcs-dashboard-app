@@ -84,7 +84,8 @@ function initializeLeafletMap(
   onUserInteraction: () => void,
   onReady: (map: L.LeafletMap | null) => void,
 ): () => void {
-  const map = L.map(container, { attributionControl: false, zoomControl: false })
+  // Leaflet's zoom transition can outlive the map when a layout change unmounts it.
+  const map = L.map(container, { attributionControl: false, zoomControl: false, zoomAnimation: false })
     .setView([center.lat, center.lng], initialZoom, { animate: false });
   const tileLayer = L.tileLayer(tileConfig.urlTemplate, {
     attribution: tileConfig.attribution, maxZoom: 19, tileSize: 256,

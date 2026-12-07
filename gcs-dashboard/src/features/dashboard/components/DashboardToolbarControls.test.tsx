@@ -21,11 +21,21 @@ describe("dashboard toolbar controls", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "마이크 송신" }));
     expect(start).toHaveBeenCalledWith([STREAM_PATH]);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    const shortcut = { altKey: true, code: "KeyM" };
+    fireEvent.keyDown(document, shortcut);
+    expect(start).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(document, { ...shortcut, repeat: true });
+    expect(start).toHaveBeenCalledTimes(2);
 
     rerender(<TalkbackControlPanel selectedStreamId={stream.id} selectedStreamIds={[STREAM_PATH]}
       streams={[stream]} talkback={{ ...idle, status: "active" }} />);
     fireEvent.click(screen.getByRole("button", { name: "송신 중지" }));
     expect(stop).toHaveBeenCalledTimes(1);
+    rerender(<TalkbackControlPanel selectedStreamId={stream.id} selectedStreamIds={[]}
+      streams={[stream]} talkback={{ ...idle, status: "requesting-mic" }} />);
+    fireEvent.keyDown(document, shortcut);
+    expect(stop).toHaveBeenCalledTimes(2);
   });
 
   test("dismisses a stream notification", () => {
